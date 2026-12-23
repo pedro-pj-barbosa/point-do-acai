@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Point do Açaí — Peça online</title>
+<meta name="description" content="Loja modelo de pedidos online de açaí: cardápio, monte o seu, carrinho e confirmação de pedido. Demonstração de portfólio.">
+<style>
+  /* ============ Identidade visual: roxo açaí / tropical ============ */
+  :root{
+    --roxo-escuro:#2a0a3a;
+    --roxo:#4b1166;
+    --roxo-vivo:#7b1fa2;
+    --roxo-claro:#b565d8;
+    --verde:#1f9d63;
+    --verde-escuro:#157347;
+    --amarelo:#ffc93c;
+    --creme:#fff8f0;
+    --texto:#241430;
+    --texto-suave:#6f5b7d;
+    --borda:#eadcf2;
+    --sombra:0 10px 30px rgba(42,10,58,.18);
+    --raio:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--creme);
+    color:var(--texto);
+    padding-bottom:96px; /* espaço para a barra fixa do carrinho */
+  }
+  button{font-family:inherit;cursor:pointer}
+  input,select{font-family:inherit}
+
+  /* ============ Capa da loja ============ */
+  .capa{
+    background:
+      radial-gradient(circle at 85% 15%, rgba(255,201,60,.35), transparent 42%),
+      radial-gradient(circle at 10% 90%, rgba(31,157,99,.35), transparent 45%),
+      linear-gradient(135deg, var(--roxo-escuro), var(--roxo) 55%, var(--roxo-vivo));
+    color:#fff;
+    padding:28px 18px 34px;
+    position:relative;
+    overflow:hidden;
+  }
+  .capa::after{
+    content:"";
+    position:absolute;inset:auto -40px -70px auto;
+    width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.16), transparent 65%);
+  }
+  .capa-conteudo{max-width:1060px;margin:0 auto;position:relative;z-index:1}
+  .selo-modelo{
+    display:inline-block;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.45);
+    color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.4px;
+    padding:5px 12px;border-radius:999px;text-transform:uppercase;
+  }
+  .loja-topo{display:flex;align-items:center;gap:16px;margin-top:18px;flex-wrap:wrap}
+  .logo{
+    width:74px;height:74px;border-radius:22px;flex:0 0 auto;
+    background:linear-gradient(145deg, var(--amarelo), #ff9d2e);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.65rem;font-weight:800;color:var(--roxo-escuro);
+    box-shadow:var(--sombra);
+  }
+  .loja-nome{font-size:2rem;line-height:1.05;font-weight:800}
+  .loja-sub{opacity:.88;font-size:.95rem;margin-top:4px}
+  .loja-info{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .info-chip{
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.28);
+    padding:8px 14px;border-radius:999px;font-size:.86rem;font-weight:600;
+  }
+  .info-chip strong{color:var(--amarelo)}
+  .aberto{color:#7dffb0}
+
+  /* ============ Navegação por categorias ============ */
+  .categorias{
+    position:sticky;top:0;z-index:20;
+    background:rgba(255,248,240,.96);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--borda);
+  }
+  .categorias-inner{
+    max-width:1060px;margin:0 auto;padding:12px 18px;
+    display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;
+  }
+  .categorias-inner::-webkit-scrollbar{display:none}
+  .cat-btn{
+    white-space:nowrap;border:1px solid var(--borda);background:#fff;color:var(--roxo);
+    padding:9px 18px;border-radius:999px;font-weight:700;font-size:.9rem;
+    transition:.2s;
+  }
+  .cat-btn:hover,.cat-btn.ativo{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+
+  /* ============ Seções e cards do cardápio ============ */
+  main{max-width:1060px;margin:0 auto;padding:8px 18px 0}
+  .secao{padding:26px 0 6px}
+  .secao h2{font-size:1.45rem;color:var(--roxo-escuro)}
+  .secao .secao-sub{color:var(--texto-suave);font-size:.92rem;margin:4px 0 18px}
+  .grade{
+    display:grid;gap:16px;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  }
+  .card{
+    background:#fff;border:1px solid var(--borda);border-radius:var(--raio);
+    padding:14px;display:flex;gap:14px;align-items:stretch;
+    box-shadow:0 3px 10px rgba(42,10,58,.05);
+    transition:.2s;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:var(--sombra)}
+  /* Bloco visual no lugar da foto: gradiente + iniciais do item */
+  .card-foto{
+    width:92px;min-height:92px;border-radius:14px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:1.25rem;color:#fff;letter-spacing:.5px;
+    text-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+  .foto-roxo{background:linear-gradient(140deg,var(--roxo-vivo),var(--roxo-escuro))}
+  .foto-verde{background:linear-gradient(140deg,#27b574,var(--verde-escuro))}
+  .foto-amarelo{background:linear-gradient(140deg,#ffb62e,#f07f13)}
+  .foto-rosa{background:linear-gradient(140deg,#e75480,#9c2b52)}
+  .card-corpo{flex:1;display:flex;flex-direction:column}
+  .card-nome{font-weight:700;font-size:1rem;line-height:1.25}
+  .card-desc{color:var(--texto-suave);font-size:.85rem;line-height:1.4;margin:5px 0 10px;flex:1}
+  .card-rodape{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .preco{font-weight:800;color:var(--verde-escuro);font-size:1.02rem}
+  .preco .desde{font-size:.72rem;color:var(--texto-suave);font-weight:600;display:block}
+  .btn-add{
+    border:none;border-radius:999px;padding:9px 16px;
+    background:var(--roxo);color:#fff;font-weight:700;font-size:.86rem;transition:.2s;
+  }
+  .btn-add:hover{background:var(--roxo-vivo)}
+
+  /* ============ Monte o seu ============ */
+  .montador{
+    background:#fff;border:2px solid var(--roxo-claro);border-radius:var(--raio);
+    padding:20px;margin-bottom:18px;box-shadow:var(--sombra);
+  }
+  .montador h3{color:var(--roxo-escuro);font-size:1.15rem}
+  .montador .grupo{margin-top:16px}
+  .montador .grupo-titulo{font-weight:700;font-size:.92rem;margin-bottom:8px}
+  .montador .grupo-titulo span{color:var(--texto-suave);font-weight:500;font-size:.82rem}
+  .opcoes{display:flex;flex-wrap:wrap;gap:8px}
+  .opcao{
+    border:1px solid var(--borda);background:var(--creme);border-radius:999px;
+    padding:8px 14px;font-size:.86rem;font-weight:600;color:var(--texto);
+    transition:.15s;user-select:none;
+  }
+  .opcao:hover{border-color:var(--roxo-claro)}
+  .opcao.sel{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+  .opcao:disabled{opacity:.4;cursor:not-allowed}
+  .opcao .op-preco{font-size:.76rem;opacity:.85;font-weight:700}
+  .montador-rodape{
+    margin-top:20px;padding-top:16px;border-top:1px dashed var(--borda);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .montador-preco{font-size:1.3rem;font-weight:800;color:var(--verde-escuro)}
+  .montador-preco small{display:block;font-size:.75rem;color:var(--texto-suave);font-weight:600}
+  .qtd{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--borda);border-radius:999px;overflow:hidden}
+  .qtd button{border:none;background:#fff;width:34px;height:34px;font-size:1.05rem;font-weight:700;color:var(--roxo)}
+  .qtd output{min-width:30px;text-align:center;font-weight:700}
+
+  /* ============ Barra fixa do carrinho ============ */
+  .barra-carrinho{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(90deg,var(--roxo-escuro),var(--roxo));
+    color:#fff;display:none;
+    box-shadow:0 -6px 24px rgba(42,10,58,.3);
+  }
+  .barra-carrinho.visivel{display:block}
+  .barra-inner{
+    max-width:1060px;margin:0 auto;width:100%;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    background:none;border:none;color:#fff;text-align:left;
+  }
+  .barra-inner .b-titulo{font-weight:800;font-size:1rem}
+  .barra-inner .b-sub{font-size:.8rem;opacity:.85}
+  .barra-inner .b-total{font-weight:800;font-size:1.1rem;background:rgba(255,255,255,.16);padding:8px 16px;border-radius:999px}
+
+  /* ============ Painéis (carrinho e confirmação) ============ */
+  .fundo{
+    position:fixed;inset:0;background:rgba(26,5,38,.55);z-index:40;
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .fundo.aberto{display:flex}
+  .painel{
+    background:var(--creme);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;
+    border-radius:24px 24px 0 0;padding:22px 20px 28px;
+    animation:subir .25s ease;
+  }
+  @keyframes subir{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  @media(min-width:700px){.fundo{align-items:center}.painel{border-radius:24px}}
+  .painel-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .painel-topo h3{font-size:1.25rem;color:var(--roxo-escuro)}
+  .btn-fechar{border:none;background:#fff;border:1px solid var(--borda);width:36px;height:36px;border-radius:50%;font-size:1rem;color:var(--roxo)}
+  .vazio{color:var(--texto-suave);text-align:center;padding:26px 0}
+  .item-linha{
+    background:#fff;border:1px solid var(--borda);border-radius:14px;
+    padding:12px 14px;margin-top:10px;
+  }
+  .item-linha .l1{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.94rem}
+  .item-linha .detalhe{color:var(--texto-suave);font-size:.8rem;margin-top:3px;line-height:1.45}
+  .item-linha .l2{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .btn-remover{border:none;background:none;color:#c0392b;font-weight:700;font-size:.82rem}
+  .totais{margin-top:16px;border-top:1px dashed var(--borda);padding-top:12px;font-size:.94rem}
+  .totais .linha{display:flex;justify-content:space-between;padding:3px 0;color:var(--texto-suave)}
+  .totais .linha.grande{font-size:1.12rem;font-weight:800;color:var(--texto)}
+  .totais .linha.grande span:last-child{color:var(--verde-escuro)}
+
+  /* ============ Formulário de finalização ============ */
+  .form{margin-top:20px}
+  .form h4{color:var(--roxo-escuro);margin-bottom:10px}
+  .campo{margin-bottom:12px}
+  .campo label{display:block;font-size:.84rem;font-weight:700;margin-bottom:5px}
+  .campo input,.campo select{
+    width:100%;padding:12px 14px;border:1px solid var(--borda);border-radius:12px;
+    background:#fff;font-size:.95rem;color:var(--texto);
+  }
+  .campo input:focus,.campo select:focus{outline:2px solid var(--roxo-claro);border-color:transparent}
+  .radios{display:flex;gap:8px;flex-wrap:wrap}
+  .radio-pill{position:relative}
+  .radio-pill input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .radio-pill span{
+    display:inline-block;padding:9px 16px;border:1px solid var(--borda);border-radius:999px;
+    background:#fff;font-weight:600;font-size:.88rem;
+  }
+  .radio-pill input:checked + span{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+  .btn-confirmar{
+    width:100%;border:none;border-radius:14px;padding:15px;margin-top:8px;
+    background:var(--verde);color:#fff;font-size:1.02rem;font-weight:800;transition:.2s;
+  }
+  .btn-confirmar:hover{background:var(--verde-escuro)}
+  .erro{
+    display:none;background:#fdecea;color:#a93226;border:1px solid #f5b7b1;
+    padding:10px 14px;border-radius:12px;font-size:.86rem;margin-bottom:12px;
+  }
+  .erro.visivel{display:block}
+
+  /* ============ Confirmação ============ */
+  .confirmacao{text-align:center}
+  .conf-icone{
+    width:76px;height:76px;margin:6px auto 14px;border-radius:50%;
+    background:linear-gradient(145deg,#27b574,var(--verde-escuro));
+    color:#fff;font-size:2rem;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .conf-numero{font-size:1.5rem;font-weight:800;color:var(--roxo)}
+  .conf-resumo{
+    text-align:left;background:#fff;border:1px solid var(--borda);border-radius:14px;
+    padding:14px 16px;margin-top:16px;font-size:.9rem;line-height:1.55;
+  }
+  .conf-resumo .linha{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .conf-resumo .total{font-weight:800;border-top:1px dashed var(--borda);margin-top:8px;padding-top:8px}
+  .btn-novo{
+    width:100%;border:none;border-radius:14px;padding:14px;margin-top:16px;
+    background:var(--roxo);color:#fff;font-weight:800;font-size:.98rem;
+  }
+
+  /* Aviso rápido (toast) */
+  .toast{
+    position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);
+    background:var(--roxo-escuro);color:#fff;padding:11px 20px;border-radius:999px;
+    font-size:.88rem;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:50;
+    box-shadow:var(--sombra);max-width:92vw;text-align:center;
+  }
+  .toast.visivel{opacity:1;transform:translateX(-50%)}
+
+  footer{
+    max-width:1060px;margin:34px auto 0;padding:20px 18px 8px;
+    color:var(--texto-suave);font-size:.82rem;text-align:center;
+    border-top:1px solid var(--borda);
+  }
+  @media(max-width:520px){
+    .loja-nome{font-size:1.6rem}
+    .grade{grid-template-columns:1fr}
+    .card-foto{width:78px;min-height:78px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= CAPA DA LOJA ================= -->
+<header class="capa">
+  <div class="capa-conteudo">
+    <span class="selo-modelo">Loja modelo — demonstração</span>
+    <div class="loja-topo">
+      <div class="logo" aria-hidden="true">PA</div>
+      <div>
+        <h1 class="loja-nome">Point do Açaí</h1>
+        <p class="loja-sub">Açaí cremoso, montado do seu jeito e entregue geladinho.</p>
+      </div>
+    </div>
+    <div class="loja-info">
+      <span class="info-chip"><strong>★ 4,9</strong> · 320 avaliações</span>
+      <span class="info-chip">Entrega em <strong>25–40 min</strong></span>
+      <span class="info-chip">Taxa de entrega <strong>R$ 4,90</strong></span>
+      <span class="info-chip aberto">● Aberto agora</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= NAVEGAÇÃO POR CATEGORIAS ================= -->
+<nav class="categorias" aria-label="Categorias do cardápio">
+  <div class="categorias-inner" id="navCategorias"></div>
+</nav>
+
+<main id="cardapio"><!-- As seções do cardápio são montadas pelo JavaScript --></main>
+
+<footer>
+  Point do Açaí — loja fictícia criada como modelo de site de pedidos para portfólio.<br>
+  Nenhum pedido feito aqui é real.
+</footer>
+
+<!-- ================= BARRA FIXA DO CARRINHO ================= -->
+<div class="barra-carrinho" id="barraCarrinho">
+  <button class="barra-inner" id="btnVerCarrinho" type="button">
+    <span>
+      <span class="b-titulo">Ver carrinho</span><br>
+      <span class="b-sub" id="barraQtd">0 itens</span>
+    </span>
+    <span class="b-total" id="barraTotal">R$ 0,00</span>
+  </button>
+</div>
+
+<!-- ================= PAINEL DO CARRINHO / FINALIZAÇÃO ================= -->
+<div class="fundo" id="fundoCarrinho" role="dialog" aria-modal="true" aria-label="Carrinho e finalização do pedido">
+  <div class="painel">
+    <div class="painel-topo">
+      <h3>Seu pedido</h3>
+      <button class="btn-fechar" id="btnFecharCarrinho" type="button" aria-label="Fechar">✕</button>
+    </div>
+
+    <div id="listaCarrinho"></div>
+
+    <div class="totais" id="blocoTotais">
+      <div class="linha"><span>Subtotal</span><span id="txtSubtotal">R$ 0,00</span></div>
+      <div class="linha" id="linhaTaxa"><span>Taxa de entrega</span><span id="txtTaxa">R$ 4,90</span></div>
+      <div class="linha grande"><span>Total</span><span id="txtTotal">R$ 0,00</span></div>
+    </div>
+
+    <form class="form" id="formPedido" novalidate>
+      <h4>Finalizar pedido</h4>
+      <div class="erro" id="msgErro"></div>
+
+      <div class="campo">
+        <label for="campoNome">Seu nome</label>
+        <input id="campoNome" type="text" placeholder="Ex.: Maria Silva" autocomplete="name">
+      </div>
+      <div class="campo">
+        <label for="campoTelefone">Telefone (com DDD)</label>
+        <input id="campoTelefone" type="tel" placeholder="Ex.: (22) 99999-9999" autocomplete="tel">
+      </div>
+
+      <div class="campo">
+        <label>Entrega ou retirada?</label>
+        <div class="radios">
+          <label class="radio-pill">
+            <input type="radio" name="tipoEntrega" value="entrega" checked>
+            <span>Entrega</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="tipoEntrega" value="retirada">
+            <span>Retirada na loja</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="campo" id="campoEnderecoBox">
+        <label for="campoEndereco">Endereço de entrega</label>
+        <input id="campoEndereco" type="text" placeholder="Rua, número, bairro e complemento">
+      </div>
+
+      <div class="campo">
+        <label for="campoPagamento">Forma de pagamento</label>
+        <select id="campoPagamento">
+          <option value="Pix">Pix</option>
+          <option value="Cartão">Cartão (na entrega/retirada)</option>
+          <option value="Dinheiro">Dinheiro</option>
+        </select>
+      </div>
+
+      <button class="btn-confirmar" type="submit">Confirmar pedido</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= PAINEL DE CONFIRMAÇÃO ================= -->
+<div class="fundo" id="fundoConfirmacao" role="dialog" aria-modal="true" aria-label="Pedido confirmado">
+  <div class="painel confirmacao">
+    <div class="conf-icone" aria-hidden="true">✓</div>
+    <h3>Pedido confirmado!</h3>
+    <p class="conf-numero" id="confNumero">Pedido nº 1001</p>
+    <p id="confMensagem" style="color:var(--texto-suave);font-size:.92rem"></p>
+    <div class="conf-resumo" id="confResumo"></div>
+    <button class="btn-novo" id="btnNovoPedido" type="button">Fazer novo pedido</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   Point do Açaí — site-modelo de pedidos em arquivo único.
+   Cardápio, "monte o seu", carrinho e finalização rodam 100% no
+   navegador. O número do pedido é sequencial e fica salvo no
+   localStorage, para continuar de onde parou na próxima visita.
+   ===================================================================== */
+
+"use strict";
+
+/* ---------- Constantes da loja ---------- */
+const TAXA_ENTREGA = 4.90;
+const CHAVE_PROXIMO_PEDIDO = "pointAcaiProximoPedido";
+const CHAVE_PEDIDOS = "pointAcaiPedidos";
+
+/* ---------- Formatação de moeda (R$ com vírgula decimal) ---------- */
+const formatar = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const rs = (valor) => formatar.format(valor);
+
+/* ---------- Categorias do cardápio ---------- */
+const CATEGORIAS = [
+  { id: "combos",   nome: "Combos",         sub: "Para dividir (ou não) — os queridinhos da casa." },
+  { id: "monte",    nome: "Monte o Seu",    sub: "Escolha o tamanho, os acompanhamentos e os adicionais." },
+  { id: "tigelas",  nome: "Tigelas Prontas", sub: "Receitas prontas da casa, é só pedir e aproveitar." },
+  { id: "bebidas",  nome: "Bebidas",        sub: "Para acompanhar e refrescar." }
+];
+
+/* ---------- Cardápio: 26 itens ----------
+   O item "monte-o-seu" é o montador interativo (ver seção própria). */
+const CARDAPIO = [
+  /* Combos — 6 itens */
+  { id: "combo-casal",     cat: "combos", nome: "Combo Casal Tropical",    preco: 54.90, foto: "foto-rosa",   ini: "CT", desc: "2 tigelas de 500 ml (Açaí Tropical + Tradicional), 2 águas de coco e 2 paçocas." },
+  { id: "combo-familia",   cat: "combos", nome: "Combo Família Point",     preco: 99.90, foto: "foto-roxo",   ini: "CF", desc: "4 tigelas de 500 ml nos sabores da casa, granola extra e 4 bebidas." },
+  { id: "combo-pos-treino",cat: "combos", nome: "Combo Pós-Treino",        preco: 39.90, foto: "foto-verde",  ini: "PT", desc: "Açaí proteico de 700 ml com whey, banana e pasta de amendoim + vitamina de banana." },
+  { id: "combo-dupla",     cat: "combos", nome: "Combo Dupla Morango",     preco: 49.90, foto: "foto-rosa",   ini: "DM", desc: "2 tigelas de 500 ml de açaí com morango e leite ninho, doçura em dobro." },
+  { id: "combo-energia",   cat: "combos", nome: "Combo Energia Total",     preco: 44.90, foto: "foto-amarelo",ini: "ET", desc: "Açaí de 700 ml com guaraná, banana e granola + suco de laranja natural." },
+  { id: "combo-kids",      cat: "combos", nome: "Combo Kids",              preco: 34.90, foto: "foto-amarelo",ini: "KD", desc: "2 copos de 300 ml com sucrilhos e leite condensado, no tamanho certo da criançada." },
+
+  /* Monte o Seu — 5 itens (1 montador interativo + 4 montados prontos) */
+  { id: "monte-o-seu",     cat: "monte",  nome: "Monte o Seu Açaí",        preco: 16.90, foto: "foto-roxo",   ini: "MS", desc: "Você monta: tamanho, até 3 acompanhamentos grátis e adicionais à vontade.", montador: true },
+  { id: "montado-classico",cat: "monte",  nome: "Montado Clássico 500 ml", preco: 24.90, foto: "foto-roxo",   ini: "MC", desc: "Leite ninho, banana e granola — o clássico que nunca erra." },
+  { id: "montado-choco",   cat: "monte",  nome: "Montado Choco Lovers 500 ml", preco: 29.90, foto: "foto-rosa", ini: "CL", desc: "Nutella, Ovomaltine e bis branco para quem leva chocolate a sério." },
+  { id: "montado-fit",     cat: "monte",  nome: "Montado Fit 500 ml",       preco: 27.90, foto: "foto-verde",  ini: "MF", desc: "Aveia, banana, morango e pasta de amendoim, sem açúcar adicionado." },
+  { id: "montado-tropical700", cat: "monte", nome: "Montado Tropical 700 ml", preco: 32.90, foto: "foto-amarelo", ini: "MT", desc: "Manga, kiwi, morango e leite condensado numa tigela generosa de 700 ml." },
+
+  /* Tigelas Prontas — 9 itens */
+  { id: "tropical",        cat: "tigelas", nome: "Açaí Tropical",          preco: 24.90, foto: "foto-amarelo",ini: "AT", desc: "Açaí com manga, morango, kiwi e um fio de leite condensado. O mais pedido da casa." },
+  { id: "tradicional",     cat: "tigelas", nome: "Açaí Tradicional",       preco: 19.90, foto: "foto-roxo",   ini: "TR", desc: "Açaí puro e cremoso com granola crocante, do jeitinho clássico." },
+  { id: "morango-ninho",   cat: "tigelas", nome: "Açaí Morango e Ninho",   preco: 26.90, foto: "foto-rosa",   ini: "MN", desc: "Morango fresco e leite ninho generoso sobre o açaí bem gelado." },
+  { id: "banana-granola",  cat: "tigelas", nome: "Açaí Banana e Granola",  preco: 22.90, foto: "foto-amarelo",ini: "BG", desc: "Banana fatiada, granola e mel — simples, leve e cheio de energia." },
+  { id: "ovomaltine",      cat: "tigelas", nome: "Açaí Ovomaltine",        preco: 27.90, foto: "foto-rosa",   ini: "OV", desc: "Creme crocante de Ovomaltine com leite ninho. Crocância em cada colherada." },
+  { id: "pacoca",          cat: "tigelas", nome: "Açaí Paçoca Cremosa",    preco: 25.90, foto: "foto-amarelo",ini: "PC", desc: "Paçoca esfarelada e creme de amendoim para os fãs de festa junina o ano todo." },
+  { id: "cupuacu",         cat: "tigelas", nome: "Açaí Cupuaçu Mix",       preco: 28.90, foto: "foto-verde",  ini: "CM", desc: "Metade açaí, metade creme de cupuaçu, com castanha de caju por cima." },
+  { id: "zero",            cat: "tigelas", nome: "Açaí Zero Açúcar",       preco: 23.90, foto: "foto-verde",  ini: "ZA", desc: "Açaí sem açúcar adicionado com morango e aveia. Leve e refrescante." },
+  { id: "proteico",        cat: "tigelas", nome: "Açaí Proteico Whey",     preco: 31.90, foto: "foto-roxo",   ini: "PW", desc: "Com whey protein, banana e pasta de amendoim — parceiro oficial do pós-treino." },
+
+  /* Bebidas — 6 itens */
+  { id: "suco-laranja",    cat: "bebidas", nome: "Suco de Laranja Natural", preco: 10.90, foto: "foto-amarelo", ini: "SL", desc: "Laranja espremida na hora, 500 ml, sem açúcar." },
+  { id: "agua-coco",       cat: "bebidas", nome: "Água de Coco",            preco: 9.90,  foto: "foto-verde",   ini: "AC", desc: "Coco verde geladíssimo, 500 ml." },
+  { id: "refri",           cat: "bebidas", nome: "Refrigerante Lata",       preco: 6.90,  foto: "foto-rosa",    ini: "RF", desc: "Lata 350 ml — cola, guaraná ou laranja, conforme o estoque." },
+  { id: "agua",            cat: "bebidas", nome: "Água Mineral 500 ml",     preco: 4.90,  foto: "foto-verde",   ini: "AM", desc: "Com ou sem gás, bem gelada." },
+  { id: "vitamina",        cat: "bebidas", nome: "Vitamina de Banana",      preco: 12.90, foto: "foto-amarelo", ini: "VB", desc: "Banana, leite e aveia batidos na hora, 500 ml." },
+  { id: "cha-hibisco",     cat: "bebidas", nome: "Chá Gelado de Hibisco",   preco: 8.90,  foto: "foto-rosa",    ini: "CH", desc: "Hibisco com hortelã e limão, 500 ml. Refrescância tropical." }
+];
+
+/* ---------- Dados do "Monte o seu" ---------- */
+const TAMANHOS = [
+  { id: "300",  rotulo: "300 ml", preco: 16.90 },
+  { id: "500",  rotulo: "500 ml", preco: 22.90 },
+  { id: "700",  rotulo: "700 ml", preco: 27.90 },
+  { id: "1000", rotulo: "1 L",    preco: 34.90 }
+];
+const ACOMPANHAMENTOS_GRATIS = [
+  "Banana", "Morango", "Granola", "Leite Ninho", "Leite Condensado",
+  "Paçoca", "Aveia", "Sucrilhos", "Manga", "Kiwi"
+];
+const ADICIONAIS = [
+  { nome: "Nutella",         preco: 6.00 },
+  { nome: "Creme de Ninho",  preco: 5.00 },
+  { nome: "Ovomaltine",      preco: 4.00 },
+  { nome: "Whey Protein",    preco: 8.00 },
+  { nome: "Morango Extra",   preco: 4.50 },
+  { nome: "Bis Branco",      preco: 3.50 },
+  { nome: "Castanha de Caju",preco: 5.50 }
+];
+const MAX_GRATIS = 3;
+
+/* Estado do montador. Conferência de referência:
+   500 ml (R$ 22,90) + Nutella (R$ 6,00) = R$ 28,90. */
+const montador = { tamanho: "500", gratis: new Set(), adicionais: new Set(), qtd: 1 };
+
+/* ---------- Estado do carrinho ---------- */
+/* Chave -> { nome, detalhe, preco, qtd } */
+const carrinho = new Map();
+
+/* ---------- Atalhos para elementos da página ---------- */
+const $ = (id) => document.getElementById(id);
+const elCardapio = $("cardapio");
+const elNav = $("navCategorias");
+
+/* =====================================================================
+   Montagem da página (navegação + seções + cards)
+   ===================================================================== */
+function montarPagina() {
+  // Botões de categoria na barra fixa
+  elNav.innerHTML = CATEGORIAS.map((c) =>
+    `<button class="cat-btn" type="button" data-alvo="secao-${c.id}">${c.nome}</button>`
+  ).join("");
+  elNav.querySelectorAll(".cat-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById(btn.dataset.alvo).scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  // Uma seção por categoria
+  elCardapio.innerHTML = CATEGORIAS.map((c) => `
+    <section class="secao" id="secao-${c.id}">
+      <h2>${c.nome}</h2>
+      <p class="secao-sub">${c.sub}</p>
+      ${c.id === "monte" ? montarPainelMontador() : ""}
+      <div class="grade">
+        ${CARDAPIO.filter((i) => i.cat === c.id).map(cardHTML).join("")}
+      </div>
+    </section>
+  `).join("");
+
+  // Liga os botões "Adicionar"/"Montar" dos cards
+  elCardapio.querySelectorAll("[data-add]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = CARDAPIO.find((i) => i.id === btn.dataset.add);
+      if (item.montador) {
+        document.getElementById("montador").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      adicionarAoCarrinho(item.id, item.nome, "", item.preco, 1);
+      mostrarToast(`${item.nome} adicionado ao carrinho`);
+    });
+  });
+
+  ligarMontador();
+  atualizarMontador();
+}
+
+/* Card de um item do cardápio */
+function cardHTML(item) {
+  const preco = item.montador
+    ? `<span class="preco"><span class="desde">a partir de</span>${rs(item.preco)}</span>`
+    : `<span class="preco">${rs(item.preco)}</span>`;
+  const botao = item.montador ? "Montar o seu" : "Adicionar";
+  return `
+    <article class="card">
+      <div class="card-foto ${item.foto}" aria-hidden="true">${item.ini}</div>
+      <div class="card-corpo">
+        <h3 class="card-nome">${item.nome}</h3>
+        <p class="card-desc">${item.desc}</p>
+        <div class="card-rodape">
+          ${preco}
+          <button class="btn-add" type="button" data-add="${item.id}">${botao}</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+/* =====================================================================
+   Monte o seu — painel interativo com preço ao vivo
+   ===================================================================== */
+function montarPainelMontador() {
+  const tamanhos = TAMANHOS.map((t) =>
+    `<button class="opcao" type="button" data-tamanho="${t.id}">${t.rotulo} · <span class="op-preco">${rs(t.preco)}</span></button>`
+  ).join("");
+  const gratis = ACOMPANHAMENTOS_GRATIS.map((nome) =>
+    `<button class="opcao" type="button" data-gratis="${nome}">${nome}</button>`
+  ).join("");
+  const adicionais = ADICIONAIS.map((a) =>
+    `<button class="opcao" type="button" data-adicional="${a.nome}">${a.nome} · <span class="op-preco">+ ${rs(a.preco)}</span></button>`
+  ).join("");
+
+  return `
+  <div class="montador" id="montador">
+    <h3>Monte o seu açaí</h3>
+    <div class="grupo">
+      <p class="grupo-titulo">1. Tamanho</p>
+      <div class="opcoes" id="opTamanhos">${tamanhos}</div>
+    </div>
+    <div class="grupo">
+      <p class="grupo-titulo">2. Acompanhamentos <span>— escolha até ${MAX_GRATIS}, por conta da casa</span></p>
+      <div class="opcoes" id="opGratis">${gratis}</div>
+    </div>
+    <div class="grupo">
+      <p class="grupo-titulo">3. Adicionais <span>— turbinadas pagas à parte</span></p>
+      <div class="opcoes" id="opAdicionais">${adicionais}</div>
+    </div>
+    <div class="montador-rodape">
+      <div class="montador-preco">
+        <small>Seu montado sai por</small>
+        <span id="precoMontador">${rs(0)}</span>
+      </div>
+      <span class="qtd" aria-label="Quantidade do montado">
+        <button type="button" id="qtdMenos" aria-label="Diminuir">−</button>
+        <output id="qtdMontador">1</output>
+        <button type="button" id="qtdMais" aria-label="Aumentar">+</button>
+      </span>
+      <button class="btn-add" type="button" id="btnAddMontado" style="padding:12px 22px">Adicionar ao carrinho</button>
+    </div>
+  </div>`;
+}
+
+function ligarMontador() {
+  $("opTamanhos").querySelectorAll("[data-tamanho]").forEach((btn) => {
+    btn.addEventListener("click", () => { montador.tamanho = btn.dataset.tamanho; atualizarMontador(); });
+  });
+  $("opGratis").querySelectorAll("[data-gratis]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nome = btn.dataset.gratis;
+      if (montador.gratis.has(nome)) montador.gratis.delete(nome);
+      else if (montador.gratis.size >= MAX_GRATIS) { mostrarToast(`No máximo ${MAX_GRATIS} acompanhamentos grátis`); return; }
+      else montador.gratis.add(nome);
+      atualizarMontador();
+    });
+  });
+  $("opAdicionais").querySelectorAll("[data-adicional]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nome = btn.dataset.adicional;
+      montador.adicionais.has(nome) ? montador.adicionais.delete(nome) : montador.adicionais.add(nome);
+      atualizarMontador();
+    });
+  });
+  $("qtdMenos").addEventListener("click", () => { montador.qtd = Math.max(1, montador.qtd - 1); atualizarMontador(); });
+  $("qtdMais").addEventListener("click", () => { montador.qtd = Math.min(20, montador.qtd + 1); atualizarMontador(); });
+  $("btnAddMontado").addEventListener("click", adicionarMontadoAoCarrinho);
+}
+
+/* Preço atual do montado, recalculado a cada escolha */
+function precoMontador() {
+  const base = TAMANHOS.find((t) => t.id === montador.tamanho).preco;
+  const extras = [...montador.adicionais]
+    .reduce((soma, nome) => soma + ADICIONAIS.find((a) => a.nome === nome).preco, 0);
+  return base + extras;
+}
+
+function atualizarMontador() {
+  $("opTamanhos").querySelectorAll("[data-tamanho]").forEach((b) =>
+    b.classList.toggle("sel", b.dataset.tamanho === montador.tamanho));
+  $("opGratis").querySelectorAll("[data-gratis]").forEach((b) => {
+    const nome = b.dataset.gratis;
+    b.classList.toggle("sel", montador.gratis.has(nome));
+    b.disabled = !montador.gratis.has(nome) && montador.gratis.size >= MAX_GRATIS;
+  });
+  $("opAdicionais").querySelectorAll("[data-adicional]").forEach((b) =>
+    b.classList.toggle("sel", montador.adicionais.has(b.dataset.adicional)));
+  $("qtdMontador").textContent = montador.qtd;
+  $("precoMontador").textContent = rs(precoMontador() * montador.qtd);
+}
+
+/* Adiciona o montado (com a descrição das escolhas) ao carrinho */
+function adicionarMontadoAoCarrinho() {
+  const tamanho = TAMANHOS.find((t) => t.id === montador.tamanho);
+  const partes = [`Tamanho: ${tamanho.rotulo}`];
+  if (montador.gratis.size) partes.push(`Acompanhamentos: ${[...montador.gratis].join(", ")}`);
+  if (montador.adicionais.size) partes.push(`Adicionais: ${[...montador.adicionais].join(", ")}`);
+  const chave = `montado|${montador.tamanho}|${[...montador.gratis].sort().join(",")}|${[...montador.adicionais].sort().join(",")}`;
+  adicionarAoCarrinho(chave, "Açaí montado por você", partes.join(" · "), precoMontador(), montador.qtd);
+  mostrarToast("Seu açaí montado entrou no carrinho");
+}
+
+/* =====================================================================
+   Carrinho
+   ===================================================================== */
+function adicionarAoCarrinho(chave, nome, detalhe, preco, qtd) {
+  const atual = carrinho.get(chave);
+  if (atual) atual.qtd += qtd;
+  else carrinho.set(chave, { nome, detalhe, preco, qtd });
+  atualizarCarrinho();
+}
+
+function subtotalCarrinho() {
+  let soma = 0;
+  carrinho.forEach((i) => { soma += i.preco * i.qtd; });
+  return soma;
+}
+function quantidadeCarrinho() {
+  let qtd = 0;
+  carrinho.forEach((i) => { qtd += i.qtd; });
+  return qtd;
+}
+function tipoEntregaAtual() {
+  return document.querySelector('input[name="tipoEntrega"]:checked').value;
+}
+function totalCarrinho() {
+  return subtotalCarrinho() + (tipoEntregaAtual() === "entrega" ? TAXA_ENTREGA : 0);
+}
+
+/* Atualiza barra fixa, lista de itens e totais */
+function atualizarCarrinho() {
+  const qtd = quantidadeCarrinho();
+  const subtotal = subtotalCarrinho();
+
+  $("barraCarrinho").classList.toggle("visivel", qtd > 0);
+  $("barraQtd").textContent = qtd === 1 ? "1 item" : `${qtd} itens`;
+  $("barraTotal").textContent = rs(subtotal);
+
+  const lista = $("listaCarrinho");
+  if (qtd === 0) {
+    lista.innerHTML = `<p class="vazio">Seu carrinho está vazio por enquanto.<br>Escolha algo gostoso no cardápio!</p>`;
+  } else {
+    lista.innerHTML = [...carrinho.entries()].map(([chave, i]) => `
+      <div class="item-linha">
+        <div class="l1"><span>${i.nome}</span><span>${rs(i.preco * i.qtd)}</span></div>
+        ${i.detalhe ? `<p class="detalhe">${i.detalhe}</p>` : ""}
+        <div class="l2">
+          <span class="qtd">
+            <button type="button" data-acao="menos" data-chave="${chave}" aria-label="Diminuir">−</button>
+            <output>${i.qtd}</output>
+            <button type="button" data-acao="mais" data-chave="${chave}" aria-label="Aumentar">+</button>
+          </span>
+          <button class="btn-remover" type="button" data-acao="remover" data-chave="${chave}">Remover</button>
+        </div>
+      </div>`).join("");
+    lista.querySelectorAll("[data-acao]").forEach((btn) => {
+      btn.addEventListener("click", () => acaoNoItem(btn.dataset.chave, btn.dataset.acao));
+    });
+  }
+
+  const entrega = tipoEntregaAtual() === "entrega";
+  $("linhaTaxa").style.display = entrega ? "flex" : "none";
+  $("txtTaxa").textContent = rs(TAXA_ENTREGA);
+  $("txtSubtotal").textContent = rs(subtotal);
+  $("txtTotal").textContent = rs(totalCarrinho());
+  $("campoEnderecoBox").style.display = entrega ? "block" : "none";
+}
+
+function acaoNoItem(chave, acao) {
+  const item = carrinho.get(chave);
+  if (!item) return;
+  if (acao === "mais") item.qtd += 1;
+  if (acao === "menos") item.qtd -= 1;
+  if (acao === "remover" || item.qtd <= 0) carrinho.delete(chave);
+  atualizarCarrinho();
+}
+
+/* =====================================================================
+   Finalização do pedido
+   ===================================================================== */
+function proximoNumeroPedido() {
+  const salvo = parseInt(localStorage.getItem(CHAVE_PROXIMO_PEDIDO), 10);
+  return Number.isInteger(salvo) && salvo >= 1001 ? salvo : 1001;
+}
+
+function finalizarPedido(evento) {
+  evento.preventDefault();
+  const erro = $("msgErro");
+  const nome = $("campoNome").value.trim();
+  const telefone = $("campoTelefone").value.trim();
+  const entrega = tipoEntregaAtual() === "entrega";
+  const endereco = $("campoEndereco").value.trim();
+  const pagamento = $("campoPagamento").value;
+
+  // Validações simples e diretas
+  const problemas = [];
+  if (carrinho.size === 0) problemas.push("Seu carrinho está vazio.");
+  if (nome.length < 2) problemas.push("Informe seu nome.");
+  if (telefone.replace(/\D/g, "").length < 8) problemas.push("Informe um telefone válido com DDD.");
+  if (entrega && endereco.length < 8) problemas.push("Informe o endereço de entrega.");
+  if (problemas.length) {
+    erro.textContent = problemas.join(" ");
+    erro.classList.add("visivel");
+    return;
+  }
+  erro.classList.remove("visivel");
+
+  // Gera o número sequencial e guarda o pedido no navegador
+  const numero = proximoNumeroPedido();
+  const itens = [...carrinho.values()].map((i) => ({ ...i }));
+  const pedido = {
+    numero, nome, telefone,
+    tipo: entrega ? "Entrega" : "Retirada",
+    endereco: entrega ? endereco : "",
+    pagamento,
+    itens,
+    subtotal: subtotalCarrinho(),
+    taxa: entrega ? TAXA_ENTREGA : 0,
+    total: totalCarrinho(),
+    criadoEm: new Date().toISOString()
+  };
+  const historico = JSON.parse(localStorage.getItem(CHAVE_PEDIDOS) || "[]");
+  historico.push(pedido);
+  localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(historico));
+  localStorage.setItem(CHAVE_PROXIMO_PEDIDO, String(numero + 1));
+
+  // Monta a tela de confirmação com o resumo do pedido
+  $("confNumero").textContent = `Pedido nº ${numero}`;
+  $("confMensagem").textContent = entrega
+    ? `Obrigado, ${nome.split(" ")[0]}! Seu pedido sai para entrega em 25–40 min.`
+    : `Obrigado, ${nome.split(" ")[0]}! Seu pedido fica pronto para retirada em cerca de 20 min.`;
+  $("confResumo").innerHTML =
+    itens.map((i) => `<div class="linha"><span>${i.qtd} × ${i.nome}</span><span>${rs(i.preco * i.qtd)}</span></div>`).join("") +
+    `<div class="linha"><span>Subtotal</span><span>${rs(pedido.subtotal)}</span></div>` +
+    (entrega ? `<div class="linha"><span>Taxa de entrega</span><span>${rs(pedido.taxa)}</span></div>` : "") +
+    `<div class="linha"><span>Pagamento</span><span>${pagamento}</span></div>` +
+    `<div class="linha"><span>${pedido.tipo}</span><span>${entrega ? endereco : "Retirar no balcão"}</span></div>` +
+    `<div class="linha total"><span>Total</span><span>${rs(pedido.total)}</span></div>`;
+
+  // Limpa o carrinho e troca de painel
+  carrinho.clear();
+  atualizarCarrinho();
+  $("fundoCarrinho").classList.remove("aberto");
+  $("fundoConfirmacao").classList.add("aberto");
+}
+
+/* =====================================================================
+   Utilidades e ligações finais
+   ===================================================================== */
+let timerToast = null;
+function mostrarToast(texto) {
+  const toast = $("toast");
+  toast.textContent = texto;
+  toast.classList.add("visivel");
+  clearTimeout(timerToast);
+  timerToast = setTimeout(() => toast.classList.remove("visivel"), 2400);
+}
+
+$("btnVerCarrinho").addEventListener("click", () => $("fundoCarrinho").classList.add("aberto"));
+$("btnFecharCarrinho").addEventListener("click", () => $("fundoCarrinho").classList.remove("aberto"));
+$("fundoCarrinho").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("aberto"); });
+$("fundoConfirmacao").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("aberto"); });
+$("btnNovoPedido").addEventListener("click", () => $("fundoConfirmacao").classList.remove("aberto"));
+document.querySelectorAll('input[name="tipoEntrega"]').forEach((radio) =>
+  radio.addEventListener("change", atualizarCarrinho));
+$("formPedido").addEventListener("submit", finalizarPedido);
+
+/* Marca a categoria visível na barra de navegação ao rolar a página */
+const observador = new IntersectionObserver((entradas) => {
+  entradas.forEach((entrada) => {
+    if (entrada.isIntersecting) {
+      document.querySelectorAll(".cat-btn").forEach((b) =>
+        b.classList.toggle("ativo", b.dataset.alvo === entrada.target.id));
+    }
+  });
+}, { rootMargin: "-30% 0px -60% 0px" });
+
+montarPagina();
+atualizarCarrinho();
+document.querySelectorAll(".secao").forEach((s) => observador.observe(s));
+</script>
+</body>
+</html>
